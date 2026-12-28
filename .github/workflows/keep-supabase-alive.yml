@@ -25,9 +25,10 @@ jobs:
           SUPABASE_URL="https://dgznrvltugmzacsdykfh.supabase.co"
           ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRnem5ydmx0dWdtemFjc2R5a2ZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTczMDU3MzQsImV4cCI6MjA3Mjg4MTczNH0.Lfe4eZliQe3aIwvirOFQn15U1XFpzkwWogm9-XjwdLg"
 
-          # nomination_settings holds no personal data and is readable without signing in.
-          # Only a 2xx with a row counts: a 401/403 means the query was refused, which
-          # previously passed as a success while the project was drifting towards a pause.
+          # The anon role may query nomination_settings, but RLS hides its row from
+          # signed-out users, so "[]" is the expected result: the query still ran.
+          # Only a 2xx counts: a 401/403 means the query was refused, which previously
+          # passed as a success while the project was drifting towards a pause.
           for i in 1 2 3; do
             if ! status=$(curl -sS -o /tmp/body.txt -w "%{http_code}" --max-time 30 \
               --retry 3 --retry-delay 10 \
@@ -39,7 +40,7 @@ jobs:
             fi
 
             echo "Query $i: HTTP $status $(cat /tmp/body.txt)"
-            if [[ "$status" != 2* ]] || ! grep -q '"id"' /tmp/body.txt; then
+            if [[ "$status" != 2* ]]; then
               echo "::error::The keep-alive query failed (HTTP $status). Check the project at https://supabase.com/dashboard"
               exit 1
             fi
