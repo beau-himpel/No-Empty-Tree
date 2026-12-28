@@ -36,8 +36,8 @@ non-technical donors, mostly on their phones.
   server: the browser talks to Supabase directly.
 - **Hosting:** Vercel, as a static build.
 - **Ops:** a scheduled GitHub Actions workflow
-  (`.github/workflows/keep-supabase-alive.yml`) queries the database twice a week, so the
-  free-tier project isn't paused between seasons.
+  (`.github/workflows/keep-supabase-alive.yml`) queries the database three times a day, so
+  the free-tier project isn't paused between seasons.
 
 ## Security model
 
